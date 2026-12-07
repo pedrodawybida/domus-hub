@@ -19,7 +19,10 @@ NEXT_PUBLIC_HUB_URL="http://192.168.1.20:3000"
 ```dotenv
 NEXT_PUBLIC_CRM_URL="/crm"
 CRM_INTERNAL_URL="http://127.0.0.1:3302/crm"
+NEXT_PUBLIC_SCRAP_CARLOS_URL="https://imoveis.seu-dominio.com"
 ```
+
+O cartão **Busca de Imóveis** abre o `scrap-carlos` como serviço independente. Configure `NEXT_PUBLIC_SCRAP_CARLOS_URL` com a URL pública estável da aplicação, hospedada e acessível pelos computadores da equipe. O Hub não instala nem inicia esse serviço; configure nele PostgreSQL, `DATABASE_URL` e `DIRECT_URL` conforme o README do projeto. Em desenvolvimento local, sem essa variável, o Hub aponta para `http://localhost:54321`.
 
 4. Compile antes da janela de troca. Interrompa a preparação se qualquer comando falhar.
 

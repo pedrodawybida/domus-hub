@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 export const crmUrl = process.env.NEXT_PUBLIC_CRM_URL || (process.env.NODE_ENV === "development" ? "http://localhost:3001" : "");
+export const scrapCarlosUrl = process.env.NEXT_PUBLIC_SCRAP_CARLOS_URL || (process.env.NODE_ENV === "development" ? "http://localhost:54321" : "");
 export async function getHubUser() {
   const token = (await cookies()).get("crm_token")?.value;
   if (!token) return null;
