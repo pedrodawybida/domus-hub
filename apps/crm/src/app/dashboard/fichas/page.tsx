@@ -13,7 +13,7 @@ export default async function FichasPage() {
 
   return (
     <FichasClient
-      leads={leads as any[]}
+      leads={leads}
       user={user}
     />
   );

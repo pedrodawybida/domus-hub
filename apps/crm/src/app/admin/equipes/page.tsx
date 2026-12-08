@@ -15,7 +15,7 @@ export default async function EquipesPage() {
   }
 
   const equipesResult = await getEquipesAction();
-  const equipes = equipesResult.success ? equipesResult.equipes : [];
+  const equipes = equipesResult.equipes ?? [];
 
-  return <EquipesClient initialEquipes={equipes as any} />;
+  return <EquipesClient initialEquipes={equipes} />;
 }

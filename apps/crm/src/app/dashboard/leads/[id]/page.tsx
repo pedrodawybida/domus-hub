@@ -26,11 +26,11 @@ export default async function LeadDetailsPage({ params }: { params: Promise<{ id
 
   return (
     <LeadDetailsClient
-      lead={lead as any}
-      vendedores={vendedores as any[]}
+      lead={lead}
+      vendedores={vendedores}
       user={user}
-      correspondentes={correspondentes as any[]}
-      tags={tags as any[]}
+      correspondentes={correspondentes}
+      tags={tags}
     />
   );
 }

@@ -1,5 +1,7 @@
 "use server";
 
+import type { Prisma } from "@prisma/client";
+
 import fs from "fs/promises";
 import path from "path";
 import { uploadsRoot } from "@/lib/uploads";
@@ -245,7 +247,7 @@ export async function updateLeadAction(
       return { success: false, error: "Acesso negado." };
     }
 
-    let updateData: any = {
+    const updateData: Prisma.LeadUncheckedUpdateInput = {
       nome: data.nome.trim(),
       telefone: data.telefone.trim(),
       email: data.email?.trim() || null,
@@ -301,7 +303,7 @@ export async function updateLeadStatusAction(id: string, status: string, dataAge
       return { success: false, error: "Acesso negado." };
     }
 
-    const dataToUpdate: any = { status, ultima_interacao: new Date() };
+    const dataToUpdate: Prisma.LeadUpdateInput = { status, ultima_interacao: new Date() };
     if (dataAgendamento !== undefined) {
       dataToUpdate.data_agendamento = dataAgendamento ? new Date(dataAgendamento) : null;
     }
@@ -399,18 +401,8 @@ export async function saveLeadDocumentationAction(formData: FormData): Promise<{
     const certidaoEstadoCivilUrl = await saveFile(certidaoEstadoCivilFile);
     const anexoPropostaUrl = await saveFile(anexoPropostaFile);
 
-    // Validação de documentos mínimos obrigatórios na criação inicial
-    if (!lead.documentacao) {
-      if (!selfieUrl || !assinaturaUrl || !documentoIdentidadeUrl || !comprovanteEnderecoUrl || !comprovanteRendaUrl) {
-        return {
-          success: false,
-          error: "Selfie, assinatura, documento de identidade, comprovante de endereço e comprovante de renda são obrigatórios.",
-        };
-      }
-    }
-
     // Relação final de campos
-    const docData: any = {
+    const dadosPessoais = {
       nome: nome.trim(),
       cpf: cpf.trim(),
       data_nascimento: new Date(dataNascimentoStr),
@@ -418,6 +410,8 @@ export async function saveLeadDocumentationAction(formData: FormData): Promise<{
       celular: celular.trim(),
       melhor_horario_comunicacao: melhorHorario.trim(),
     };
+
+    const docData: Prisma.DocumentacaoClienteUpdateInput = { ...dadosPessoais };
 
     // Apenas atualiza a URL se um novo arquivo foi enviado
     if (selfieUrl) docData.selfie_url = selfieUrl;
@@ -437,10 +431,24 @@ export async function saveLeadDocumentationAction(formData: FormData): Promise<{
       });
     } else {
       // Criar nova
+      if (!selfieUrl || !assinaturaUrl || !documentoIdentidadeUrl || !comprovanteEnderecoUrl || !comprovanteRendaUrl) {
+        return {
+          success: false,
+          error: "Selfie, assinatura, documento de identidade, comprovante de endereço e comprovante de renda são obrigatórios.",
+        };
+      }
       await db.documentacaoCliente.create({
         data: {
           lead_id: leadId,
-          ...docData,
+          ...dadosPessoais,
+          selfie_url: selfieUrl,
+          assinatura_url: assinaturaUrl,
+          documento_identidade_url: documentoIdentidadeUrl,
+          comprovante_endereco_url: comprovanteEnderecoUrl,
+          comprovante_renda_url: comprovanteRendaUrl,
+          documento_identidade_conjuge_url: documentoIdentidadeConjugeUrl,
+          certidao_estado_civil_url: certidaoEstadoCivilUrl,
+          anexo_proposta_url: anexoPropostaUrl,
         },
       });
     }

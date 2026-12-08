@@ -27,8 +27,8 @@ interface Lead {
   nome: string;
   telefone: string;
   email: string | null;
-  tipo_consorcio: string;
-  valor_desejado: number;
+  tipo_consorcio: string | null;
+  valor_desejado: number | null;
   status: string;
   localizacao: string | null;
   documentacao?: {
@@ -37,7 +37,7 @@ interface Lead {
     selfie_url: string;
     documento_identidade_url: string;
     comprovante_endereco_url: string;
-    comprovante_renda_url?: string;
+    comprovante_renda_url?: string | null;
     comprovante_renda?: string;
   } | null;
 }

@@ -48,7 +48,6 @@ interface ContaFacebook {
   visivel_para_todos: boolean;
   dono_id: string;
   dono: { id: string; nome: string };
-  criado_em: string;
 }
 
 interface Props {

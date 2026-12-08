@@ -14,7 +14,7 @@ export default async function CampanhasPage() {
   return (
     <CampanhasClient
       user={user}
-      initialCampanhas={campanhas as any[]}
+      initialCampanhas={campanhas}
     />
   );
 }

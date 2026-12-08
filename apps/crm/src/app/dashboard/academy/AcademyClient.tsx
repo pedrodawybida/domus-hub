@@ -12,7 +12,7 @@ import {
 import {
   criarModuloAction, atualizarModuloAction, deletarModuloAction,
   criarAulaAction, atualizarAulaAction, reordenarAulasAction, deletarAulaAction, concluirAulaAction, uploadAcademyFileAction,
-  salvarPaginaPdfAction,
+  salvarPaginaPdfAction, type getAcademyDataAction,
   criarTarefaAction, concluirTarefaAction, deletarTarefaAction,
   criarAgendamentoAction, deletarAgendamentoAction,
   criarLiveAction, deletarLiveAction,
@@ -37,41 +37,26 @@ function renderModuleIcon(name: string | null, className = "w-6 h-6") {
 }
 
 // ─── Types ────────────────────────────────────────────────────────────────────
-interface Aula {
-  id: string; modulo_id: string; titulo: string; tipo: string;
-  conteudo: string; ordem: number; duracao_min: number | null;
-  progressos: { concluido: boolean; xp_ganho: number; pagina_atual?: number | null }[];
-}
-interface Modulo {
-  id: string; titulo: string; descricao: string; ordem: number;
-  icone: string | null; publicado: boolean; aulas: Aula[];
-}
-interface Tarefa {
-  id: string; user_id: string; titulo: string; descricao: string;
-  prazo: string | null; concluida: boolean; concluida_em: string | null;
-  user: { id: string; nome: string };
-  criador: { id: string; nome: string };
-}
-interface Agendamento {
-  id: string; user_id: string; titulo: string; descricao: string | null;
-  data_hora: string; criado_por: string;
-  user: { id: string; nome: string };
-}
-interface Live {
-  id: string; titulo: string; descricao: string | null; url: string;
-  data_live: string | null; thumbnail: string | null; publicado: boolean;
-}
-interface RankingItem { user_id: string; nome: string; xp: number; }
-interface AcademyData {
-  modulos: Modulo[]; tarefas: Tarefa[]; agendamentos: Agendamento[];
-  lives: Live[]; ranking: RankingItem[]; meuXP: number; streak: number;
-}
+type AcademyData = NonNullable<Awaited<ReturnType<typeof getAcademyDataAction>>>;
+type Modulo = AcademyData["modulos"][number];
+type Aula = Modulo["aulas"][number];
 interface Vendedor { id: string; nome: string; role: string; }
 
 interface Props {
   user: { id: string; nome: string; role: string; };
   initialData: AcademyData | null;
   vendedores: Vendedor[];
+}
+
+interface VoiceRecognition {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: (event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void;
+  onerror: () => void;
+  onend: () => void;
+  start(): void;
+  stop(): void;
 }
 
 type Tab = "inicio" | "modulos" | "agenda" | "tarefas" | "lives" | "objecoes";
@@ -130,12 +115,7 @@ export default function AcademyClient({ user, initialData, vendedores }: Props) 
   const router = useRouter();
   const isAdm = user.role === "ADM";
   const [activeTab, setActiveTab] = useState<Tab>("inicio");
-  const [data, setData] = useState<AcademyData | null>(initialData);
-
-  // Sincronizar dados quando o servidor recarregar via router.refresh()
-  useEffect(() => {
-    setData(initialData);
-  }, [initialData]);
+  const data = initialData;
 
   // ── Módulos / Aulas state ──
   const [expandedModulo, setExpandedModulo] = useState<string | null>(null);
@@ -185,6 +165,8 @@ export default function AcademyClient({ user, initialData, vendedores }: Props) 
       });
     });
 
+    // O localStorage dos marcadores só está disponível no navegador.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setPdfMarcadores((prev) => ({ ...initialMarcadores, ...prev }));
     setPdfPaginaInput((prev) => ({ ...initialInputs, ...prev }));
   }, [data]);
@@ -256,7 +238,7 @@ export default function AcademyClient({ user, initialData, vendedores }: Props) 
   const [objecoesLoading, setObjecoesLoading] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [treinoAtivo, setTreinoAtivo] = useState(false);
-  const recognitionRef = useRef<any>(null);
+  const recognitionRef = useRef<VoiceRecognition>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -398,7 +380,7 @@ export default function AcademyClient({ user, initialData, vendedores }: Props) 
   const handleConcluirAula = async (aulaId: string) => {
     const r = await concluirAulaAction(aulaId);
     if (r.success) {
-      showXpToast((r as any).xpGanho || 10);
+      showXpToast(r.xpGanho || 10);
       router.refresh();
     }
   };
@@ -500,7 +482,12 @@ export default function AcademyClient({ user, initialData, vendedores }: Props) 
   };
 
   const toggleListening = () => {
-    if (!("webkitSpeechRecognition" in window || "SpeechRecognition" in window)) {
+    const browser = window as Window & {
+      webkitSpeechRecognition?: new () => VoiceRecognition;
+      SpeechRecognition?: new () => VoiceRecognition;
+    };
+    const SpeechRecognition = browser.webkitSpeechRecognition ?? browser.SpeechRecognition;
+    if (!SpeechRecognition) {
       alert("Seu navegador não suporta reconhecimento de voz. Use Chrome.");
       return;
     }
@@ -509,12 +496,11 @@ export default function AcademyClient({ user, initialData, vendedores }: Props) 
       setIsListening(false);
       return;
     }
-    const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
     const recognition = new SpeechRecognition();
     recognition.lang = "pt-BR";
     recognition.continuous = false;
     recognition.interimResults = false;
-    recognition.onresult = (e: any) => {
+    recognition.onresult = (e) => {
       const text = e.results[0][0].transcript;
       setObjecoesInput(text);
       setIsListening(false);
@@ -1072,13 +1058,13 @@ export default function AcademyClient({ user, initialData, vendedores }: Props) 
                                 })()}
                                 {aula.tipo === "EXERCICIO" && (() => {
                                   try {
-                                    const ex = JSON.parse(aula.conteudo);
+                                    const ex: { pergunta: string; opcoes: { texto: string; correta: boolean }[] } = JSON.parse(aula.conteudo);
                                     if (ex.pergunta && ex.opcoes) {
                                       return (
                                         <div className="bg-white border border-slate-200 rounded-xl p-6 text-slate-700 text-sm">
                                           <p className="font-black text-lg font-barlow mb-4 text-slate-800">{ex.pergunta}</p>
                                           <div className="space-y-2">
-                                            {ex.opcoes.map((opcao: any, idx: number) => {
+                                            {ex.opcoes.map((opcao, idx) => {
                                               const selecionada = respostasExercicios[aula.id] === idx;
                                               const acertou = opcao.correta;
                                               return (
@@ -1505,7 +1491,7 @@ export default function AcademyClient({ user, initialData, vendedores }: Props) 
                     onClick={() => { setCenarioAtivo(c); setTreinoAtivo(false); setObjecoesChat([]); }}
                     className={`w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${cenarioAtivo === c ? "bg-purple-50 border border-purple-200 text-purple-800" : "bg-slate-50 text-slate-600 hover:bg-slate-100"}`}
                   >
-                    "{c}"
+                    &quot;{c}&quot;
                   </button>
                 ))}
               </div>

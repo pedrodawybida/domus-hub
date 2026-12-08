@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Phone, Users, Laptop, CalendarDays, Clock, Plus, X } from "lucide-react";
@@ -166,9 +166,11 @@ function MiniCalendario({
 export default function AgendaClient({ leads, vendedores, user }: { leads: Lead[]; vendedores?: { id: string; nome: string }[]; user: { role: string; nome: string } }) {
   const router = useRouter();
   const [leadsList, setLeadsList] = useState<Lead[]>(leads);
-  useEffect(() => {
+  const [previousLeads, setPreviousLeads] = useState(leads);
+  if (previousLeads !== leads) {
+    setPreviousLeads(leads);
     setLeadsList(leads);
-  }, [leads]);
+  }
 
   const [semanaBase, setSemanaBase] = useState<Date>(() => startOfWeek(new Date()));
   const [vendedorFilter, setVendedorFilter] = useState("");
@@ -194,7 +196,7 @@ export default function AgendaClient({ leads, vendedores, user }: { leads: Lead[
     for (const lead of filteredLeads) {
       if (lead.data_agendamento && lead.status === "Agendado") {
         const d = new Date(lead.data_agendamento as string);
-        result.push({ id: `ag-${lead.id}`, leadId: lead.id, nome: lead.nome, telefone: lead.telefone, hora: d.getHours(), minuto: d.getMinutes(), tipo: (lead.tipo_agendamento as any) || "PRESENCIAL", vendedor: lead.vendedor.nome, dataOriginal: d });
+        result.push({ id: `ag-${lead.id}`, leadId: lead.id, nome: lead.nome, telefone: lead.telefone, hora: d.getHours(), minuto: d.getMinutes(), tipo: (lead.tipo_agendamento || "PRESENCIAL") as Evento["tipo"], vendedor: lead.vendedor.nome, dataOriginal: d });
       }
       if (lead.retornar_contato && lead.data_retorno) {
         const d = new Date(lead.data_retorno as string);
@@ -493,7 +495,7 @@ export default function AgendaClient({ leads, vendedores, user }: { leads: Lead[
                 <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block font-barlow">Tipo do Agendamento</label>
                 <select
                   value={agendamentoModal.tipo}
-                  onChange={(e) => setAgendamentoModal({ ...agendamentoModal, tipo: e.target.value as any })}
+                  onChange={(e) => setAgendamentoModal({ ...agendamentoModal, tipo: e.target.value as typeof agendamentoModal.tipo })}
                   className="w-full px-4 py-2.5 bg-white border border-slate-200 focus:border-brand-teal focus:ring-1 focus:ring-brand-teal rounded-xl text-slate-700 text-xs font-bold outline-none cursor-pointer"
                 >
                   <option value="LIGAÇÃO">Lembrete de Ligação </option>

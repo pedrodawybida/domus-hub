@@ -13,7 +13,7 @@ export default async function AnalisePage() {
 
   return (
     <AnaliseClient
-      initialLeads={leads as any[]}
+      initialLeads={leads}
       user={user}
     />
   );

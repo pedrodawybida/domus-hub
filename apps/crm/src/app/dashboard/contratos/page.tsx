@@ -13,7 +13,7 @@ export default async function ContratosPage() {
 
   return (
     <ContratosClient
-      leads={leads as any[]}
+      leads={leads}
       user={user}
     />
   );

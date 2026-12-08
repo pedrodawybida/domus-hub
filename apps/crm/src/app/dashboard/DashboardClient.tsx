@@ -47,8 +47,8 @@ interface Lead {
   nome: string;
   telefone: string;
   email: string | null;
-  tipo_consorcio: string;
-  valor_desejado: number;
+  tipo_consorcio: string | null;
+  valor_desejado: number | null;
   valor_parcela?: number | null;
   valor_entrada?: number | null;
   status: string;
@@ -60,7 +60,7 @@ interface Lead {
   vendedor_anterior?: { nome: string } | null;
   criado_em: Date;
   ultima_interacao?: Date | string;
-  documentacao?: any;
+  documentacao?: unknown;
   tags?: { id: string; nome: string; cor: string }[];
   retornar_contato?: boolean;
   data_retorno?: Date | string | null;
@@ -81,7 +81,7 @@ const getInitials = (name: string) => {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 };
 
-const getConsorcioStyle = (tipo: string) => {
+const getConsorcioStyle = (tipo: string | null) => {
   switch (tipo) {
     case "Imóvel":
       return "bg-indigo-50 text-indigo-700 border border-indigo-200/50";
@@ -145,12 +145,16 @@ export default function DashboardClient({ initialLeads, vendedores, equipes, use
   const [filtersLoaded, setFiltersLoaded] = useState(false);
 
   // Sincronizar leads caso o servidor revalide initialLeads
-  useEffect(() => {
+  const [previousInitialLeads, setPreviousInitialLeads] = useState(initialLeads);
+  if (previousInitialLeads !== initialLeads) {
+    setPreviousInitialLeads(initialLeads);
     setLeads(initialLeads);
-  }, [initialLeads]);
+  }
 
   // Restaurar filtros e estados de navegação ao carregar a página
   useEffect(() => {
+    // Hydrate the filters from browser storage after the first render.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSearch(sessionStorage.getItem("crm_search") || "");
     setStatusFilter(sessionStorage.getItem("crm_status") || "");
     setConsorcioFilter(sessionStorage.getItem("crm_consorcio") || "");
@@ -289,7 +293,7 @@ export default function DashboardClient({ initialLeads, vendedores, equipes, use
   const fichasCount = leads.filter((l) => l.status === "Ficha" || !!l.documentacao).length;
 
   // Volume Financeiro Ativo
-  const totalVolume = leads.reduce((acc, curr) => acc + (curr.status !== "Cancelado" ? curr.valor_desejado : 0), 0);
+  const totalVolume = leads.reduce((acc, curr) => acc + (curr.status !== "Cancelado" ? (curr.valor_desejado ?? 0) : 0), 0);
 
   // Lógica do Funil Cumulativo (Réplica do Sidebar)
   const funilTotais = leads.length;
@@ -1072,7 +1076,7 @@ export default function DashboardClient({ initialLeads, vendedores, equipes, use
                                   style: "currency",
                                   currency: "BRL",
                                   maximumFractionDigits: 0,
-                                }).format(lead.valor_desejado)}
+                                }).format(lead.valor_desejado ?? 0)}
                               </span>
                               {lead.status === "Agendado" && lead.data_agendamento && (
                                 <span className="px-2 py-0.5 bg-purple-100 border border-purple-200 text-purple-800 rounded text-xs font-bold uppercase font-barlow tracking-wider flex items-center gap-1">
@@ -1286,7 +1290,7 @@ export default function DashboardClient({ initialLeads, vendedores, equipes, use
                                   style: "currency",
                                   currency: "BRL",
                                   maximumFractionDigits: 0,
-                                }).format(lead.valor_desejado)}
+                                }).format(lead.valor_desejado ?? 0)}
                               </td>
                               <td className="py-3.5 px-5">
                                 <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold border uppercase tracking-wider ${statusStyle}`}>
@@ -1436,7 +1440,7 @@ export default function DashboardClient({ initialLeads, vendedores, equipes, use
                                   style: "currency",
                                   currency: "BRL",
                                   maximumFractionDigits: 0,
-                                }).format(lead.valor_desejado)}
+                                }).format(lead.valor_desejado ?? 0)}
                               </span>
                             </div>
                           </div>

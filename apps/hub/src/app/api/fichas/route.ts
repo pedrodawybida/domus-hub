@@ -19,7 +19,7 @@ export async function GET(request: Request) {
   const query = searchParams.get("q")?.trim().toLocaleLowerCase("pt-BR") || "";
   const results = [];
   try {
-    const files = id ? [id + ".json"] : await readdir(folder);
+    const files = id ? [id + ".json"] : await readdir(/* turbopackIgnore: true */ folder);
     for (const file of files) {
       if (!file.endsWith(".json") || !uuid.test(file.slice(0,-5))) continue;
       const record = JSON.parse(await readFile(path.join(/* turbopackIgnore: true */ folder, file), "utf8"));

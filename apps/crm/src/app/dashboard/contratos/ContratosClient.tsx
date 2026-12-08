@@ -8,8 +8,8 @@ interface Lead {
   nome: string;
   telefone: string;
   email: string | null;
-  tipo_consorcio: string;
-  valor_desejado: number;
+  tipo_consorcio: string | null;
+  valor_desejado: number | null;
   status: string;
   vendedor: { nome: string };
 }
@@ -69,7 +69,7 @@ export default function ContratosClient({ leads, user }: ContratosClientProps) {
                     </td>
                     <td className="p-4 text-sm font-semibold text-slate-600">{lead.tipo_consorcio}</td>
                     <td className="p-4 text-sm font-bold text-brand-blue">
-                      {new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(lead.valor_desejado)}
+                      {new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(lead.valor_desejado ?? 0)}
                     </td>
                     <td className="p-4 text-xs font-semibold text-slate-500">{lead.vendedor.nome}</td>
                     <td className="p-4 text-right pr-6">

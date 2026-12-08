@@ -1,5 +1,7 @@
 "use server";
 
+import type { Prisma } from "@prisma/client";
+
 import { cookies, headers } from "next/headers";
 import { db } from "@/lib/db";
 import { verifyPassword, signJWT, hashPassword, verifyJWT } from "@/lib/auth";
@@ -157,7 +159,7 @@ export async function getVendedoresAction() {
       return [];
     }
 
-    let whereClause: any = { role: { in: ["VENDEDOR", "GESTOR"] } };
+    const whereClause: Prisma.UserWhereInput = { role: { in: ["VENDEDOR", "GESTOR"] } };
     
     if (currentUser.role === "GESTOR" && currentUser.equipe_id) {
       whereClause.equipe_id = currentUser.equipe_id;
@@ -264,7 +266,7 @@ export async function updateColaboradorAction(
       return { success: false, error: "Este login já está em uso por outro colaborador." };
     }
 
-    const updateData: any = {
+    const updateData: Prisma.UserUncheckedUpdateInput = {
       nome: nome.trim(),
       email: email.trim(),
       role: role,

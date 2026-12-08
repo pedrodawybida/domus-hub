@@ -4,7 +4,7 @@ Use PowerShell. Os exemplos usam C:\Domus\hub para o código novo e C:\Domus\dad
 
 ## Preparação
 
-1. Extraia o ZIP em C:\Domus. Confira que existe C:\Domus\hub\apps\crm\package.json. Verifique os pré-requisitos no terminal com `node -v`, `npm.cmd -v`, `py -3 --version` e `caddy version`. Use Node compatível com o Next 16 (mínimo 20.9), Python 3 e o executável Caddy 2 no PATH. O primeiro build requer internet para dependências e fontes.
+1. Extraia o ZIP em C:\Domus. Confira que existe C:\Domus\hub\apps\crm\package.json. Verifique os pré-requisitos no terminal com `node -v`, `npm.cmd -v`, `py -3 --version` e `caddy version`. Use Node compatível com o Next 16 (mínimo 20.9), Python 3 e o executável Caddy 2 no PATH. A instalação inicial requer internet para baixar as dependências. As fontes do CRM estão no repositório.
 2. Identifique o IP que os funcionários usam. Crie C:\Domus\hub\apps\crm\.env.local a partir da configuração de produção do CRM, preservando os segredos e integrações do escritório, inclusive JWT_SECRET. Defina cada chave apenas uma vez. Exemplo das chaves que mudam, substituindo o IP de exemplo:
 
 ```dotenv

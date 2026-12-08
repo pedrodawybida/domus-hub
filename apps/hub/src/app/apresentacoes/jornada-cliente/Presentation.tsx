@@ -191,10 +191,7 @@ export default function JornadaClientePage() {
     const selectedLabel = selectedMunicipality
       ? `${selectedMunicipality.name}, ${selectedMunicipality.state}`
       : "";
-    if (query.length < 2 || query === selectedLabel) {
-      setCitySuggestions([]);
-      return;
-    }
+    if (query.length < 2 || query === selectedLabel) return;
 
     const controller = new AbortController();
     const timeout = window.setTimeout(async () => {
@@ -202,8 +199,9 @@ export default function JornadaClientePage() {
         const response = await fetch(`/api/regions?search=${encodeURIComponent(query)}`, {
           signal: controller.signal,
         });
+        if (!response.ok) throw new Error("Falha ao pesquisar municípios.");
         const data = await response.json();
-        setCitySuggestions(data.municipalities as IBGERegionRecord[]);
+        if (!controller.signal.aborted) setCitySuggestions(data.municipalities as IBGERegionRecord[]);
       } catch (error) {
         if (error instanceof Error && error.name !== "AbortError") {
           setRegionError("Não foi possível pesquisar municípios na base mockada do IBGE.");

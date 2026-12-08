@@ -19,12 +19,12 @@ export default async function DashboardPage() {
     isAdminOrSec ? getEquipesAction() : Promise.resolve({ success: false, equipes: [] }),
   ]);
 
-  const equipes = (equipesRes as any).success ? (equipesRes as any).equipes : [];
+  const equipes = equipesRes.success ? equipesRes.equipes ?? [] : [];
 
   return (
     <DashboardClient
-      initialLeads={leads as any[]}
-      vendedores={vendedores as any[]}
+      initialLeads={leads}
+      vendedores={vendedores}
       equipes={equipes}
       user={user}
     />
