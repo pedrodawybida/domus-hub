@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState, type FormEvent } from "react";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import styles from "./login.module.css";
@@ -35,9 +36,9 @@ export default function LoginPage() {
   return (
     <main className={styles.page}>
       <aside className={styles.brand} aria-label="Domus Hub">
-        <img className={styles.logo} src="/brand/domus-white.svg" alt="Domus" />
+        <Image className={styles.logo} src="/brand/domus-white.svg" width={1418} height={1374} alt="Domus" />
         <div className={styles.coverTitle}>Domus<br />Hub</div>
-        <img className={styles.art} src="/brand/opera-curitiba.png" alt="" />
+        <Image className={styles.art} src="/brand/opera-curitiba.png" width={1747} height={900} sizes="(max-width: 760px) 100vw, 60vw" alt="" />
         <div className={styles.caption}>Ópera de Arame <span>Curitiba, PR</span></div>
       </aside>
       <section className={styles.content} aria-labelledby="login-title">

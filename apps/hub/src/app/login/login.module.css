@@ -22,7 +22,7 @@
   background: #283970; color: white; border-radius: 12px;
   padding: clamp(26px, 4vw, 72px);
 }
-.logo { width: 84px; margin: -13px 0 0 -15px; }
+.logo { width: 84px; height: auto; margin: -13px 0 0 -15px; }
 .coverTitle {
   position: relative; z-index: 1; margin: 2rem 0 auto; text-transform: uppercase;
   font: 700 clamp(5rem, 8vw, 9rem)/.83 "Domus Display", sans-serif;

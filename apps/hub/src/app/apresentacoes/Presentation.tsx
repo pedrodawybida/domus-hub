@@ -39,6 +39,9 @@ export default function CentralApresentacoesPage() {
           </section>
           <section className={styles.tools} aria-labelledby="tools">
             <h2 className={styles.heading} id="tools">Ferramentas de reunião</h2>
+            <Link className={styles.row} href="/apresentacoes/mapa-de-cotas">
+              <div><h3>Mapa de cotas</h3><p>Explore a jornada, a análise da região e os cenários de crédito.</p></div><ArrowUpRight size={18} aria-hidden="true" />
+            </Link>
             <a className={styles.row} href="/slides/Ficha.html">
               <div><h3>Domus Ficha</h3><p>Registre o perfil e as preferências do cliente.</p></div><ArrowUpRight size={18} />
             </a>
