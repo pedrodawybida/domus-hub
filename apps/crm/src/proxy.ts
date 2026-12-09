@@ -5,7 +5,7 @@ import * as jose from "jose";
 if (!process.env.JWT_SECRET) throw new Error("Configure JWT_SECRET no CRM.");
 const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET);
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const redirectTo = (pathname: string) => {
     const target = request.nextUrl.clone();
@@ -65,7 +65,7 @@ export async function middleware(request: NextRequest) {
     }
 
     return NextResponse.next();
-  } catch (error) {
+  } catch {
     // Token inválido ou expirado, limpa cookie e joga pro login
     const response = redirectTo("/login");
     response.cookies.delete("crm_token");

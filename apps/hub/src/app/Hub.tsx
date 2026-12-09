@@ -6,13 +6,14 @@ import {
   MonitorPlay,
   BarChart3,
   GraduationCap,
+  Home,
   ArrowUpRight,
   LogOut,
 } from "lucide-react";
 import styles from "./hub.module.css";
 import { DomusLogo } from "@/components/DomusLogo";
 
-export default function ConsultantHubPage({ name, canPresent, crmUrl }: { name: string; canPresent: boolean; crmUrl: string }) {
+export default function ConsultantHubPage({ name, canPresent, crmUrl, scrapCarlosUrl }: { name: string; canPresent: boolean; crmUrl: string; scrapCarlosUrl: string }) {
   const modules = [
     {
       id: "agenda",
@@ -22,6 +23,15 @@ export default function ConsultantHubPage({ name, canPresent, crmUrl }: { name: 
       icon: Calendar,
       buttonLabel: "Acessar CRM",
       href: crmUrl,
+    },
+    {
+      id: "imoveis",
+      title: "Busca de Imóveis",
+      description:
+        "Pesquise imóveis de Curitiba e região, organize seleções em pastas e compartilhe com seus clientes.",
+      icon: Home,
+      buttonLabel: "Acessar Busca de Imóveis",
+      href: scrapCarlosUrl,
     },
     {
       id: "apresentacoes",
@@ -69,7 +79,7 @@ export default function ConsultantHubPage({ name, canPresent, crmUrl }: { name: 
           </div>
         </section>
         <div className={styles.grid}>
-          {modules.filter(mod => canPresent || !["apresentacoes", "gestao"].includes(mod.id)).map(mod => {
+          {modules.filter(mod => (canPresent || !["apresentacoes", "gestao"].includes(mod.id)) && (mod.id !== "imoveis" || scrapCarlosUrl)).map(mod => {
             const Icon = mod.icon;
             const ModuleLink = mod.id === "apresentacoes" ? Link : "a";
             return (

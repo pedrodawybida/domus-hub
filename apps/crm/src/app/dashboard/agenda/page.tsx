@@ -16,5 +16,5 @@ export default async function AgendaPage() {
     isAdminOrSecOrGestor ? getVendedoresAction() : Promise.resolve([]),
   ]);
 
-  return <AgendaClient leads={leads as any} vendedores={vendedores as any} user={user} />;
+  return <AgendaClient leads={leads} vendedores={vendedores} user={user} />;
 }

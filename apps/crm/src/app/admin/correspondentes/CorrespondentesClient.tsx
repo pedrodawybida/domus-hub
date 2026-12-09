@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import type { CorrespondenteBancario } from "@prisma/client";
 import { 
   Building2, 
   Plus, 
   Search, 
-  MoreVertical, 
   Check, 
   X,
   Pencil
@@ -13,7 +13,7 @@ import {
 import { createCorrespondenteAction, updateCorrespondenteAction } from "@/app/actions/correspondentes";
 import toast from "react-hot-toast";
 
-export default function CorrespondentesClient({ user, initialCorrespondentes }: { user: any, initialCorrespondentes: any[] }) {
+export default function CorrespondentesClient({ initialCorrespondentes }: { initialCorrespondentes: CorrespondenteBancario[] }) {
   const [correspondentes, setCorrespondentes] = useState(initialCorrespondentes);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -31,7 +31,7 @@ export default function CorrespondentesClient({ user, initialCorrespondentes }: 
     setIsModalOpen(true);
   };
 
-  const handleOpenEdit = (c: any) => {
+  const handleOpenEdit = (c: CorrespondenteBancario) => {
     setEditingId(c.id);
     setNome(c.nome);
     setAtivo(c.ativo);

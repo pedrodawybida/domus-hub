@@ -1,19 +1,14 @@
 "use client";
 
-import React, { useState, useMemo, useEffect, useCallback } from "react";
+import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
-  CheckCircle2,
   Maximize2,
   Minimize2,
-  Award,
   MapPin,
-  ShieldCheck,
   User,
-  TrendingUp,
-  FileCheck,
   X,
   Handshake,
   Search,
@@ -165,7 +160,13 @@ export default function JornadaClientePage() {
     ? neighborhoods.find((item) => item.code === selectedNeighborhoodCode) || selectedMunicipality
     : selectedMunicipality;
 
+  const regionRequest = useRef<AbortController | null>(null);
+  const defaultRegionRequest = useRef<AbortController | null>(null);
+
   const selectMunicipality = useCallback(async (municipality: IBGERegionRecord) => {
+    regionRequest.current?.abort();
+    const controller = new AbortController();
+    regionRequest.current = controller;
     setCitySearch(`${municipality.name}, ${municipality.state}`);
     setSelectedMunicipality(municipality);
     setSelectedNeighborhoodCode("");
@@ -174,15 +175,16 @@ export default function JornadaClientePage() {
     setRegionError("");
     setRegionLoading(true);
     try {
-      const response = await fetch(`/api/regions?municipalityCode=${encodeURIComponent(municipality.code)}`);
+      const response = await fetch(`/api/regions?municipalityCode=${encodeURIComponent(municipality.code)}`, { signal: controller.signal });
       if (!response.ok) throw new Error("Não foi possível carregar os bairros desta cidade.");
       const data = await response.json();
+      if (controller.signal.aborted) return;
       setSelectedMunicipality(data.municipality as IBGERegionRecord);
       setNeighborhoods(data.neighborhoods as IBGERegionRecord[]);
     } catch (error) {
-      setRegionError(error instanceof Error ? error.message : "Erro ao consultar a base local do IBGE.");
+      if (!controller.signal.aborted) setRegionError(error instanceof Error ? error.message : "Erro ao consultar a base local do IBGE.");
     } finally {
-      setRegionLoading(false);
+      if (!controller.signal.aborted) setRegionLoading(false);
     }
   }, []);
 
@@ -191,10 +193,7 @@ export default function JornadaClientePage() {
     const selectedLabel = selectedMunicipality
       ? `${selectedMunicipality.name}, ${selectedMunicipality.state}`
       : "";
-    if (query.length < 2 || query === selectedLabel) {
-      setCitySuggestions([]);
-      return;
-    }
+    if (query.length < 2 || query === selectedLabel) return;
 
     const controller = new AbortController();
     const timeout = window.setTimeout(async () => {
@@ -202,8 +201,9 @@ export default function JornadaClientePage() {
         const response = await fetch(`/api/regions?search=${encodeURIComponent(query)}`, {
           signal: controller.signal,
         });
+        if (!response.ok) throw new Error("Falha ao pesquisar municípios.");
         const data = await response.json();
-        setCitySuggestions(data.municipalities as IBGERegionRecord[]);
+        if (!controller.signal.aborted) setCitySuggestions(data.municipalities as IBGERegionRecord[]);
       } catch (error) {
         if (error instanceof Error && error.name !== "AbortError") {
           setRegionError("Não foi possível pesquisar municípios na base mockada do IBGE.");
@@ -218,22 +218,25 @@ export default function JornadaClientePage() {
   }, [citySearch, selectedMunicipality]);
 
   useEffect(() => {
-    let cancelled = false;
+    const controller = new AbortController();
+    defaultRegionRequest.current = controller;
     async function loadDefaultMunicipality() {
       try {
-        const response = await fetch("/api/regions?search=Pinhais");
+        const response = await fetch("/api/regions?search=Pinhais", { signal: controller.signal });
+        if (!response.ok) throw new Error("Falha ao carregar o município inicial.");
         const data = await response.json();
         const pinhais = (data.municipalities as IBGERegionRecord[]).find(
           (item) => item.name === "Pinhais" && item.stateCode === "41",
         );
-        if (!cancelled && pinhais) await selectMunicipality(pinhais);
+        if (!controller.signal.aborted && pinhais) await selectMunicipality(pinhais);
       } catch {
-        if (!cancelled) setRegionError("Não foi possível carregar a referência inicial do IBGE.");
+        if (!controller.signal.aborted) setRegionError("Não foi possível carregar a referência inicial do IBGE.");
       }
     }
     loadDefaultMunicipality();
     return () => {
-      cancelled = true;
+      controller.abort();
+      regionRequest.current?.abort();
     };
   }, [selectMunicipality]);
   const calculations = useMemo(() => {
@@ -485,6 +488,9 @@ export default function JornadaClientePage() {
                     type="search"
                     value={citySearch}
                     onChange={(event) => {
+                      defaultRegionRequest.current?.abort();
+                      regionRequest.current?.abort();
+                      setRegionLoading(false);
                       setCitySearch(event.target.value);
                       setCitySuggestions([]);
                       setSelectedMunicipality(null);
@@ -495,7 +501,6 @@ export default function JornadaClientePage() {
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-900 outline-none"
                     placeholder="Digite cidade ou UF"
                     aria-label="Pesquisar cidade"
-                    aria-expanded={citySuggestions.length > 0}
                   />
                   {citySuggestions.length > 0 && (
                     <ul className="absolute z-20 top-full mt-1 max-h-56 w-full overflow-auto rounded-xl border border-slate-200 bg-white p-1 shadow-xl">

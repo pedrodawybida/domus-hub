@@ -17,7 +17,7 @@ export default async function ContasFacebookPage() {
   return (
     <ContasFacebookClient
       user={user}
-      initialContas={(result.contas ?? []) as any[]}
+      initialContas={result.contas ?? []}
     />
   );
 }

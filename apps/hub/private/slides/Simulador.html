@@ -694,16 +694,20 @@
       simRenderChecks(document.getElementById("sim-credit-result"), "Pré-análise orientativa do perfil");
     }
 
+    function simUsableFgts() {
+      return Math.max(0, Math.min(simNum("sim-fgts-uso"), simNum("sim-fgts")));
+    }
+
     function simCalculate() {
       const property = simNum("sim-valor-imovel");
       const entry = simNum("sim-entrada");
-      const requestedFgts = simNum("sim-fgts-uso");
-      const availableFgts = simNum("sim-fgts");
-      const fgts = Math.min(requestedFgts, availableFgts || requestedFgts);
+      const fgts = simUsableFgts();
       const months = simNum("sim-prazo");
       const annualRate = simNum("sim-taxa") / 100;
       const principal = Math.max(0, property - entry - fgts);
-      if (property <= 0 || principal <= 0 || annualRate <= 0 || months <= 0) {
+      if (property <= 0 || entry < 0 || principal <= 0 || annualRate <= 0 || months <= 0) {
+        simLastCalc = null;
+        if (!document.getElementById("sim-credit-result").classList.contains("sim-hidden")) simAnalyzeCredit();
         document.getElementById("sim-finance-result").textContent = "Informe valor do imóvel, entrada, prazo e uma taxa anual maior que zero para gerar a comparação.";
         document.getElementById("sim-finance-result").classList.remove("sim-hidden");
         return;
@@ -749,13 +753,13 @@
     function simCalculateMcmv() {
       const property = simNum("sim-valor-imovel");
       const entry = simNum("sim-entrada");
-      const fgts = Math.min(simNum("sim-fgts-uso"), simNum("sim-fgts") || simNum("sim-fgts-uso"));
+      const fgts = simUsableFgts();
       const subsidy = simNum("sim-mcmv-subsidio");
       const months = simNum("sim-prazo");
       const rate = simNum("sim-mcmv-taxa") / 100;
       const principal = Math.max(0, property - entry - fgts - subsidy);
       const result = document.getElementById("sim-mcmv-result");
-      if (property <= 0 || principal <= 0 || rate <= 0) {
+      if (property <= 0 || entry < 0 || subsidy < 0 || principal <= 0 || rate <= 0 || months <= 0) {
         result.innerHTML = "<h3>Falta confirmar parâmetros</h3><p>Informe o valor do imóvel e uma taxa anual do cenário que tenha sido confirmada para a faixa de renda e região. O valor de subsídio é editável e deve ser validado nas regras vigentes.</p>";
         result.classList.remove("sim-hidden");
         return;

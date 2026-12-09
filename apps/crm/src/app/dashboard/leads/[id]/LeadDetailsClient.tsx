@@ -27,8 +27,8 @@ interface Lead {
   nome: string;
   telefone: string;
   email: string | null;
-  tipo_consorcio: string;
-  valor_desejado: number;
+  tipo_consorcio: string | null;
+  valor_desejado: number | null;
   status: string;
   origem: string | null;
   localizacao: string | null;
@@ -85,8 +85,8 @@ export default function LeadDetailsClient({ lead, vendedores, user, corresponden
   const [nomeLead, setNomeLead] = useState(lead.nome);
   const [telefoneLead, setTelefoneLead] = useState(lead.telefone);
   const [emailLead, setEmailLead] = useState(lead.email || "");
-  const [tipoConsorcioLead, setTipoConsorcioLead] = useState(lead.tipo_consorcio);
-  const [valorDesejadoLead, setValorDesejadoLead] = useState(String(lead.valor_desejado));
+  const [tipoConsorcioLead, setTipoConsorcioLead] = useState(lead.tipo_consorcio ?? "");
+  const [valorDesejadoLead, setValorDesejadoLead] = useState(String(lead.valor_desejado ?? ""));
   const [valorParcelaLead, setValorParcelaLead] = useState(lead.valor_parcela ? String(lead.valor_parcela) : "");
   const [valorEntradaLead, setValorEntradaLead] = useState(lead.valor_entrada ? String(lead.valor_entrada) : "");
   const [statusLead, setStatusLead] = useState(lead.status);
@@ -401,7 +401,7 @@ export default function LeadDetailsClient({ lead, vendedores, user, corresponden
           <div className="text-right bg-slate-50 border border-slate-200 p-3 rounded-2xl">
             <p className="text-xs font-bold text-slate-400 uppercase font-barlow">Valor do Crédito</p>
             <p className="font-extrabold text-brand-blue text-sm">
-              {new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(lead.valor_desejado)}
+              {new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(lead.valor_desejado ?? 0)}
             </p>
           </div>
           
@@ -968,7 +968,7 @@ export default function LeadDetailsClient({ lead, vendedores, user, corresponden
                   <div className="space-y-1">
                     <p className="text-xs font-bold text-slate-400 uppercase tracking-wider font-barlow">Crédito Desejado</p>
                     <p className="text-sm font-bold text-brand-blue">
-                      {new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(lead.valor_desejado)}
+                      {new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(lead.valor_desejado ?? 0)}
                     </p>
                   </div>
                   <div className="space-y-1">
@@ -1083,6 +1083,7 @@ export default function LeadDetailsClient({ lead, vendedores, user, corresponden
                       onChange={(e) => setTipoConsorcioLead(e.target.value)}
                       className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 focus:border-brand-teal focus:ring-1 focus:ring-brand-teal rounded-xl text-slate-700 text-sm outline-none cursor-pointer"
                     >
+                      <option value="">Selecione um tipo</option>
                       <option value="Imóvel">Imóvel</option>
                       <option value="Veículo">Veículo</option>
                       <option value="Serviços">Serviços</option>

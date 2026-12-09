@@ -612,7 +612,11 @@
     }
     document.getElementById("archive-find").onclick = listArchive;
     document.getElementById("archive").ontoggle = event => { if (event.target.open) listArchive(); };
-    if (location.hash === "#archive") document.getElementById("archive").open = true;
+    function openArchiveFromHash() {
+      if (location.hash === "#archive") document.getElementById("archive").open = true;
+    }
+    window.addEventListener("hashchange", openArchiveFromHash);
+    openArchiveFromHash();
     const archivedId = new URLSearchParams(location.search).get("ficha");
     if (archivedId) {
       const form = document.getElementById("domus-ficha-form");

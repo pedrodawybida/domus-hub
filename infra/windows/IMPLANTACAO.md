@@ -4,7 +4,7 @@ Use PowerShell. Os exemplos usam C:\Domus\hub para o código novo e C:\Domus\dad
 
 ## Preparação
 
-1. Extraia o ZIP em C:\Domus. Confira que existe C:\Domus\hub\apps\crm\package.json. Verifique os pré-requisitos no terminal com `node -v`, `npm.cmd -v`, `py -3 --version` e `caddy version`. Use Node compatível com o Next 16 (mínimo 20.9), Python 3 e o executável Caddy 2 no PATH. O primeiro build requer internet para dependências e fontes.
+1. Extraia o ZIP em C:\Domus. Confira que existe C:\Domus\hub\apps\crm\package.json. Verifique os pré-requisitos no terminal com `node -v`, `npm.cmd -v`, `py -3 --version` e `caddy version`. Use Node compatível com o Next 16 (mínimo 20.9), Python 3 e o executável Caddy 2 no PATH. A instalação inicial requer internet para baixar as dependências. As fontes do CRM estão no repositório.
 2. Identifique o IP que os funcionários usam. Crie C:\Domus\hub\apps\crm\.env.local a partir da configuração de produção do CRM, preservando os segredos e integrações do escritório, inclusive JWT_SECRET. Defina cada chave apenas uma vez. Exemplo das chaves que mudam, substituindo o IP de exemplo:
 
 ```dotenv
@@ -19,7 +19,10 @@ NEXT_PUBLIC_HUB_URL="http://192.168.1.20:3000"
 ```dotenv
 NEXT_PUBLIC_CRM_URL="/crm"
 CRM_INTERNAL_URL="http://127.0.0.1:3302/crm"
+NEXT_PUBLIC_SCRAP_CARLOS_URL="https://imoveis.seu-dominio.com"
 ```
+
+O cartão **Busca de Imóveis** abre o `scrap-carlos` como serviço independente. Configure `NEXT_PUBLIC_SCRAP_CARLOS_URL` com a URL pública estável da aplicação, hospedada e acessível pelos computadores da equipe. O Hub não instala nem inicia esse serviço; configure nele PostgreSQL, `DATABASE_URL` e `DIRECT_URL` conforme o README do projeto. Em desenvolvimento local, sem essa variável, o Hub aponta para `http://localhost:54321`.
 
 4. Compile antes da janela de troca. Interrompa a preparação se qualquer comando falhar.
 

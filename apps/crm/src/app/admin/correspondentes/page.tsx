@@ -13,7 +13,6 @@ export default async function CorrespondentesPage() {
 
   return (
     <CorrespondentesClient
-      user={user}
       initialCorrespondentes={correspondentes}
     />
   );

@@ -1,5 +1,7 @@
 "use server";
 
+import type { Prisma } from "@prisma/client";
+
 import { db } from "@/lib/db";
 import { getCurrentUser } from "./auth";
 
@@ -11,7 +13,7 @@ export async function getCampanhasAction() {
     }
 
     // Retorna todos os usuários
-    let whereClause: any = { role: { in: ["VENDEDOR", "GESTOR", "ADM"] } };
+    const whereClause: Prisma.UserWhereInput = { role: { in: ["VENDEDOR", "GESTOR", "ADM"] } };
     
     // GESTOR vê apenas sua equipe
     if (user.role === "GESTOR" && user.equipe_id) {

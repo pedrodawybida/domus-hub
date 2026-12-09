@@ -20,9 +20,9 @@ export default async function VendedoresPage() {
 
   return (
     <VendedoresClient 
-      initialColaboradores={colaboradores as any[]} 
-      loginLogs={loginLogs as any[]} 
-      equipes={equipes as any[]}
+      initialColaboradores={colaboradores}
+      loginLogs={loginLogs}
+      equipes={equipes ?? []}
     />
   );
 }

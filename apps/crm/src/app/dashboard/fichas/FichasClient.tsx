@@ -8,11 +8,11 @@ interface Lead {
   nome: string;
   telefone: string;
   email: string | null;
-  tipo_consorcio: string;
-  valor_desejado: number;
+  tipo_consorcio: string | null;
+  valor_desejado: number | null;
   status: string;
   vendedor: { nome: string };
-  documentacao?: any | null;
+  documentacao?: unknown;
 }
 
 interface FichasClientProps {

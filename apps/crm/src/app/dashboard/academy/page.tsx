@@ -20,7 +20,7 @@ export default async function AcademyPage() {
   return (
     <AcademyClient
       user={user}
-      initialData={data as any}
+      initialData={data}
       vendedores={vendedores}
     />
   );
