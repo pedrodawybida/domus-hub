@@ -1,0 +1,69 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Property {
+  id            String   @id @default(cuid())
+  sourceId      String   // ID do imovel no site de origem
+  sourceUrl     String   // URL original do anuncio
+  sourceSite    String   // Ex: vivareal, zap, etc
+
+  title         String
+  description   String?
+  price         Float?
+  condoFee      Float?
+  taxFee        Float? // IPTU
+
+  area          Float?
+  bedrooms      Int?
+  bathrooms     Int?
+  parkingSpaces Int?
+
+  // Localização
+  city          String?
+  neighborhood  String?
+  state         String?
+  street        String?
+
+  type          String?  // CASA, APARTAMENTO, SOBRADO, etc.
+
+  images        String[] // Array de URLs
+  features      String[] // Array de amenidades (piscina, academia)
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  lastSeenAt    DateTime @default(now())
+  active        Boolean  @default(true)
+  clientFolders ClientFolderProperty[]
+
+  @@unique([sourceSite, sourceId]) // Evita duplicidade do mesmo imovel na mesma fonte
+}
+
+model ClientFolder {
+  id          String                 @id @default(cuid())
+  slug        String                 @unique @default(cuid()) // Used for public sharing links
+  name        String
+  clientName  String?
+  notes       String?
+  properties  ClientFolderProperty[]
+  createdAt   DateTime               @default(now())
+  updatedAt   DateTime               @updatedAt
+}
+
+model ClientFolderProperty {
+  id             String       @id @default(cuid())
+  clientFolderId String
+  propertyId     String
+  clientFolder   ClientFolder @relation(fields: [clientFolderId], references: [id], onDelete: Cascade)
+  property       Property     @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  order          Int          @default(0)
+  addedAt        DateTime     @default(now())
+
+  @@unique([clientFolderId, propertyId])
+}

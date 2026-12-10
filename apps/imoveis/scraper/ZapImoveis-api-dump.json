@@ -1,0 +1,83 @@
+{
+  "feature_flags": [
+    {
+      "id": "home-sections",
+      "enabled": true,
+      "properties": {
+        "config": {
+          "type": "jsonobject",
+          "value": {
+            "schemaVersion": "1.0",
+            "sections": [
+              {
+                "id": "1",
+                "visible": true,
+                "type": "horizontal_alerts_list",
+                "priority": 1,
+                "title": "Alertas de imóveis",
+                "subtitle": "Receba avisos sobre os novos imóveis para você",
+                "payload": {
+                  "quantity": 5
+                }
+              },
+              {
+                "id": "2",
+                "visible": true,
+                "type": "horizontal_favorite_list",
+                "priority": 2,
+                "title": "Favoritos",
+                "subtitle": "Organize e compartilhe seus favoritos",
+                "payload": {
+                  "quantity": 5
+                }
+              },
+              {
+                "id": "3",
+                "visible": false,
+                "type": "horizontal_recommendations_list",
+                "priority": 3,
+                "title": "Selecionados para você",
+                "subtitle": "Recomendações baseadas no seu perfil",
+                "payload": {
+                  "recommenderType": "",
+                  "quantity": 10,
+                  "slots": 1,
+                  "source": "HOME"
+                }
+              },
+              {
+                "id": "4",
+                "visible": true,
+                "type": "banner_mkt",
+                "priority": 4,
+                "title": "Novidades",
+                "payload": {
+                  "image": "https://firebasestorage.googleapis.com/v0/b/zap-ios-579ad.appspot.com/o/Home-Marketing%2Fzap-consorcio.png?alt=media&token=5b8d04b4-d572-4120-b1eb-2035d2e71e03",
+                  "deeplink": "https://parceria.klubi.com.br/consorcio/imovel/zap?utm_source=zap&utm_medium=app_banner"
+                }
+              },
+              {
+                "id": "5",
+                "visible": true,
+                "type": "enhanced_development",
+                "priority": 5,
+                "title": "Próximo a você",
+                "subtitle": "Até {radius} km de distância da sua localização",
+                "payload": {}
+              },
+              {
+                "id": "6",
+                "visible": true,
+                "type": "evaluation",
+                "priority": 6,
+                "title": "Contatos enviados",
+                "subtitle": "Sua resposta ajuda a melhorar os anúncios",
+                "payload": {}
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

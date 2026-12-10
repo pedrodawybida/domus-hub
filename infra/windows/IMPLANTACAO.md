@@ -4,7 +4,7 @@ Use PowerShell. Os exemplos usam C:\Domus\hub para o código novo e C:\Domus\dad
 
 ## Preparação
 
-1. Extraia o ZIP em C:\Domus. Confira que existe C:\Domus\hub\apps\crm\package.json. Verifique os pré-requisitos no terminal com `node -v`, `npm.cmd -v`, `py -3 --version` e `caddy version`. Use Node compatível com o Next 16 (mínimo 20.9), Python 3 e o executável Caddy 2 no PATH. A instalação inicial requer internet para baixar as dependências. As fontes do CRM estão no repositório.
+1. Use um checkout completo do repositório em `C:\Domus\hub` (não o ZIP de apresentações). Na instalação inicial, clone a branch `main` já atualizada; numa instalação existente, atualize-a com `git switch main` e `git pull --ff-only origin main`. Confira que existem `apps\crm\package.json`, `apps\hub\package.json` e `apps\imoveis\package.json`. Verifique `node -v`, `npm.cmd -v`, `py -3 --version` e `caddy version`. Use Node 20.9 ou superior, Python 3 e Caddy 2 no PATH.
 2. Identifique o IP que os funcionários usam. Crie C:\Domus\hub\apps\crm\.env.local a partir da configuração de produção do CRM, preservando os segredos e integrações do escritório, inclusive JWT_SECRET. Defina cada chave apenas uma vez. Exemplo das chaves que mudam, substituindo o IP de exemplo:
 
 ```dotenv
@@ -19,12 +19,11 @@ NEXT_PUBLIC_HUB_URL="http://192.168.1.20:3000"
 ```dotenv
 NEXT_PUBLIC_CRM_URL="/crm"
 CRM_INTERNAL_URL="http://127.0.0.1:3302/crm"
-NEXT_PUBLIC_SCRAP_CARLOS_URL="https://imoveis.seu-dominio.com"
 ```
 
-O cartão **Busca de Imóveis** abre o `scrap-carlos` como serviço independente. Configure `NEXT_PUBLIC_SCRAP_CARLOS_URL` com a URL pública estável da aplicação, hospedada e acessível pelos computadores da equipe. O Hub não instala nem inicia esse serviço; configure nele PostgreSQL, `DATABASE_URL` e `DIRECT_URL` conforme o README do projeto. Em desenvolvimento local, sem essa variável, o Hub aponta para `http://localhost:54321`.
+4. Crie `C:\Domus\hub\apps\imoveis\.env` com `DATABASE_URL` e `DIRECT_URL` da instalação atual do site de imóveis. Use as mesmas credenciais para manter os anúncios e as pastas já existentes; não copie esse arquivo para o Git. O site será publicado em `http://IP-DO-SERVIDOR:3000/imoveis`, por trás do Caddy, na porta local 3303.
 
-4. Compile antes da janela de troca. Interrompa a preparação se qualquer comando falhar.
+5. Compile antes da janela de troca. Interrompa a preparação se qualquer comando falhar.
 
 ```powershell
 cd C:\Domus\hub\apps\crm
@@ -32,6 +31,9 @@ npm.cmd ci
 npx.cmd prisma generate
 npm.cmd run build
 cd C:\Domus\hub\apps\hub
+npm.cmd ci
+npm.cmd run build
+cd C:\Domus\hub\apps\imoveis
 npm.cmd ci
 npm.cmd run build
 ```
@@ -60,11 +62,11 @@ No robocopy, códigos de saída a partir de 8 indicam falha. Confira contagem de
 & 'C:\Domus\hub\infra\windows\iniciar-hub.cmd'
 ```
 
-O script mantém a entrada da rede na porta 3000 e inicia dois processos internos na interface local. De outro computador, abra o endereço habitual. Teste login, consulta de um lead conhecido, abertura de anexo, Academy, apresentações de um gestor, bloqueio para funcionário sem permissão e saída para o login. Só então libere os lançamentos e aponte a automação para iniciar-hub.cmd. Se houver erro, consulte as três janelas abertas pelo script.
+O script mantém a entrada da rede na porta 3000 e inicia três aplicações internas na interface local: CRM (3302), Hub (3301) e Imóveis (3303). Caddy encaminha `/crm` para o CRM, `/imoveis` para o site de imóveis e o restante para o Hub. De outro computador, abra o endereço habitual e teste login, CRM, apresentações e `http://IP-DO-SERVIDOR:3000/imoveis`; confira também busca, detalhes de imóvel, pastas e links compartilhados. Só então encerre o serviço antigo de imóveis no outro computador e aponte a automação para `iniciar-hub.cmd`. Se houver erro, consulte as quatro janelas abertas pelo script.
 
 ## Voltar à versão anterior
 
-Durante o teste sem lançamentos, encerre o Caddy e os dois terminais Domus novos com Ctrl+C. Abra a automação antiga ou execute:
+Durante o teste sem lançamentos, encerre o Caddy e os três terminais Domus novos com Ctrl+C. Abra a automação antiga ou execute:
 
 ```powershell
 cd 'C:\CAMINHO-REAL\crm-domus'

@@ -3,6 +3,11 @@
 }
 
 :3000 {
+    @imoveis path /imoveis /imoveis/*
+    handle @imoveis {
+        reverse_proxy 127.0.0.1:3303
+    }
+
     @login path /crm/login /crm/login/
     redir @login /login 307
 
