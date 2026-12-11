@@ -9,11 +9,12 @@ import {
   Home,
   ArrowUpRight,
   LogOut,
+  FileText,
 } from "lucide-react";
 import styles from "./hub.module.css";
 import { DomusLogo } from "@/components/DomusLogo";
 
-export default function ConsultantHubPage({ name, canPresent, crmUrl, scrapCarlosUrl }: { name: string; canPresent: boolean; crmUrl: string; scrapCarlosUrl: string }) {
+export default function ConsultantHubPage({ name, canPresent, canEditDocuments, crmUrl, scrapCarlosUrl }: { name: string; canPresent: boolean; canEditDocuments: boolean; crmUrl: string; scrapCarlosUrl: string }) {
   const modules = [
     {
       id: "agenda",
@@ -32,6 +33,14 @@ export default function ConsultantHubPage({ name, canPresent, crmUrl, scrapCarlo
       icon: Home,
       buttonLabel: "Acessar Busca de Imóveis",
       href: scrapCarlosUrl,
+    },
+    {
+      id: "documentos",
+      title: "Editor de documentos",
+      description: "Monte documentos de aprovação de propostas Domus, salve rascunhos neste navegador e exporte em PDF.",
+      icon: FileText,
+      buttonLabel: "Abrir Editor de Documentos",
+      href: "/apresentacoes/analise-proposta",
     },
     {
       id: "apresentacoes",
@@ -79,9 +88,9 @@ export default function ConsultantHubPage({ name, canPresent, crmUrl, scrapCarlo
           </div>
         </section>
         <div className={styles.grid}>
-          {modules.filter(mod => (canPresent || !["apresentacoes", "gestao"].includes(mod.id)) && (mod.id !== "imoveis" || scrapCarlosUrl)).map(mod => {
+          {modules.filter(mod => (canPresent || !["apresentacoes", "gestao"].includes(mod.id)) && (canEditDocuments || mod.id !== "documentos") && (mod.id !== "imoveis" || scrapCarlosUrl)).map(mod => {
             const Icon = mod.icon;
-            const ModuleLink = mod.id === "apresentacoes" ? Link : "a";
+            const ModuleLink = mod.id === "apresentacoes" || mod.id === "documentos" ? Link : "a";
             return (
               <article key={mod.id} className={styles.card}>
                 <Icon size={25} strokeWidth={1.5} aria-hidden="true" />

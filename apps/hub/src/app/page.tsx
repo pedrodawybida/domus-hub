@@ -5,5 +5,5 @@ import Hub from "./Hub";
 export default async function Page() {
   const user = await getHubUser();
   if (!user) redirect("/login");
-  return <Hub {...user} crmUrl={crmUrl} scrapCarlosUrl={scrapCarlosUrl} />;
+  return <Hub {...user} canEditDocuments={user.canPresent || user.role === "ADM"} crmUrl={crmUrl} scrapCarlosUrl={scrapCarlosUrl} />;
 }

@@ -1,0 +1,63 @@
+.workspace { min-height: 100vh; background: #eff0f3; color: #24345f; font-family: "Domus Body", Arial, sans-serif; }
+.topbar { position: sticky; z-index: 2; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 68px; padding: 10px clamp(18px, 4vw, 54px); background: #fff; border-bottom: 1px solid #d7dae1; }
+.back, .actions, .actions button { display: flex; align-items: center; }
+.back { gap: 8px; font-size: 14px; font-weight: 650; }
+.actions { flex-wrap: wrap; gap: 9px; }
+.actions button { min-height: 40px; justify-content: center; gap: 8px; padding: 0 14px; border: 1px solid #d7dae1; border-radius: 5px; background: white; color: #283970; font-size: 13px; font-weight: 650; cursor: pointer; }
+.actions .primary { border-color: #283970; background: #283970; color: white; }
+.layout { display: grid; grid-template-columns: minmax(300px, 440px) minmax(480px, 1fr); min-height: calc(100vh - 68px); }
+.editor { padding: 32px clamp(18px, 3vw, 42px); background: #fafaf8; }
+.eyebrow { color: #8a7042; font-size: 10px; font-weight: 750; letter-spacing: .14em; }
+.editor h1 { margin-top: 8px; color: #283970; font: 700 34px/1 "Domus Display", Arial, sans-serif; }
+.help { margin-top: 11px; color: #626978; font-size: 13px; line-height: 1.55; }
+.formGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; margin-top: 24px; }
+.field { display: grid; gap: 7px; color: #3f4b69; font-size: 11px; font-weight: 700; }
+.field:has(textarea), .subheading { grid-column: 1 / -1; }
+.field input, .field textarea, .extra input, .extra textarea { width: 100%; min-width: 0; border: 1px solid #d6d9e0; border-radius: 4px; background: white; color: #283245; padding: 10px 11px; font-size: 13px; font-weight: 400; outline-color: #52658f; }
+.field textarea, .extra textarea { resize: vertical; line-height: 1.5; }
+.subheading { margin-top: 6px; padding-top: 15px; border-top: 1px solid #d7dae1; color: #283970; font-size: 14px; font-weight: 750; }
+.sectionHeader { display: flex; align-items: center; justify-content: space-between; margin-top: 22px; padding-top: 16px; border-top: 1px solid #d7dae1; font-size: 13px; }
+.sectionHeader button { display: flex; align-items: center; gap: 5px; border: 0; background: none; color: #283970; font-size: 12px; font-weight: 700; cursor: pointer; }
+.extra { position: relative; display: grid; gap: 7px; margin-top: 11px; padding-right: 34px; }
+.extra button { position: absolute; top: 4px; right: 0; display: grid; width: 28px; height: 28px; place-items: center; border: 1px solid #d7dae1; border-radius: 4px; background: white; color: #7b3942; cursor: pointer; }
+.previewArea { display: flex; justify-content: center; align-items: flex-start; overflow: auto; padding: 38px 28px 70px; background: #e8e9ed; }
+.paper { display: flex; width: 210mm; min-height: 297mm; flex: none; flex-direction: column; padding: 18mm 18mm 14mm; background: white; color: #293044; box-shadow: 0 12px 34px rgb(28 37 65 / 15%); }
+.paperHeader { display: flex; align-items: center; gap: 16px; padding-bottom: 19px; border-bottom: 2px solid #283970; }
+.logo { width: 49px; height: 48px; flex: none; }
+.paperHeader span { color: #8a7042; font-size: 8px; font-weight: 750; letter-spacing: .13em; }
+.paperHeader h2 { margin-top: 5px; color: #283970; font: 700 25px/1.05 "Domus Display", Arial, sans-serif; }
+.documentType { margin-top: 28px; color: #283970; font-size: 9px; font-weight: 750; letter-spacing: .14em; }
+.clientBand { display: flex; justify-content: space-between; gap: 20px; margin-top: 23px; padding: 15px 17px; background: #f4f5f8; }
+.clientBand div { display: grid; gap: 5px; }
+.clientBand small, .metrics small { color: #7e8492; font-size: 7px; font-weight: 750; letter-spacing: .09em; }
+.clientBand strong { color: #283970; font-size: 13px; }
+.formalOpening { margin-top: 26px; color: #303746; font-size: 11px; }
+.formalText { margin-top: 14px; color: #424957; font-size: 10px; line-height: 1.75; text-align: justify; }
+.approvalMessage { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 22px; padding: 14px 17px; border: 1px solid #d7e5dc; border-left: 4px solid #317253; background: #f5f8f5; break-inside: avoid; }
+.approvalMessage span { color: #285c43; font-size: 15px; font-weight: 800; letter-spacing: .12em; }
+.approvalMessage small { color: #68756d; font-size: 8px; font-weight: 700; letter-spacing: .1em; }
+.dataSection { margin-top: 23px; break-inside: avoid; }
+.dataSection h3 { margin-bottom: 10px; color: #283970; font: 700 15px/1.2 "Domus Display", Arial, sans-serif; }
+.dataGrid { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #dfe2e7; border-left: 1px solid #dfe2e7; }
+.dataGrid div { display: grid; min-height: 53px; align-content: center; gap: 5px; padding: 9px 12px; border-right: 1px solid #dfe2e7; border-bottom: 1px solid #dfe2e7; }
+.dataGrid small { color: #7e8492; font-size: 7px; font-weight: 750; letter-spacing: .09em; }
+.dataGrid strong { color: #293044; font-size: 10px; font-weight: 650; }
+.paperSection { margin-top: 21px; break-inside: avoid; }
+.paperSection h3 { margin-bottom: 7px; color: #283970; font: 700 15px/1.2 "Domus Display", Arial, sans-serif; }
+.paperSection p { min-height: 26px; color: #545c6a; font-size: 10px; line-height: 1.65; white-space: pre-wrap; }
+.recommendation { padding: 13px 15px; border-left: 3px solid #9a7b43; background: #f8f7f3; }
+.recommendation p { min-height: 36px; }
+.signatureBlock { display: grid; gap: 5px; margin-top: 25px; color: #4e5664; font-size: 9px; }
+.signatureBlock strong { margin-top: 10px; color: #283970; font-size: 11px; }
+.paperFooter { display: flex; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 18px; border-top: 1px solid #e1e3e8; color: #7d8390; font-size: 8px; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .previewArea { justify-content: flex-start; } }
+@media (max-width: 620px) { .topbar { position: static; align-items: flex-start; flex-direction: column; } .actions { width: 100%; } .actions button { flex: 1; padding-inline: 8px; font-size: 11px; } .previewArea { padding: 18px 10px 40px; } .paper { transform: scale(.72); transform-origin: top left; margin-right: -59mm; margin-bottom: -83mm; } }
+@media print {
+  @page { size: A4; margin: 0; }
+  :global(html), :global(body) { width: 210mm; min-height: 297mm; margin: 0 !important; background: white !important; }
+  .workspace { min-height: 0; background: white; }
+  .topbar, .editor { display: none !important; }
+  .layout { display: block; min-height: 0; }
+  .previewArea { display: block; overflow: visible; padding: 0; background: white; }
+  .paper { width: 210mm; min-height: 297mm; height: auto; margin: 0; padding: 18mm 18mm 14mm; box-shadow: none; }
+}

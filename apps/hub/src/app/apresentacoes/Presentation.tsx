@@ -51,6 +51,9 @@ export default function CentralApresentacoesPage() {
             <a className={styles.row} href="/slides/Simulador.html">
               <div><h3>Simulador de Financiamento &amp; Crédito</h3><p>Compare parcelas SAC e PRICE e simule cenários de crédito.</p></div><ArrowUpRight size={18} />
             </a>
+            <Link className={styles.row} href="/apresentacoes/analise-proposta">
+              <div><h3>Editor de Documentos</h3><p>Crie documentos de aprovação de proposta e exporte em PDF.</p></div><ArrowUpRight size={18} />
+            </Link>
             <button type="button" className={styles.row} onClick={() => setShowScriptModal(true)}>
               <div><h3>Guia de reunião</h3><p>Consulte o roteiro de diagnóstico e qualificação.</p></div><BookOpen size={18} />
             </button>

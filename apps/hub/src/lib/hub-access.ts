@@ -24,3 +24,9 @@ export async function requirePresentation() {
   if (!user) redirect("/login");
   if (!user.canPresent) redirect("/acesso-negado");
 }
+
+export async function requireDocumentEditor() {
+  const user = await getHubUser();
+  if (!user) redirect("/login");
+  if (!user.canPresent && user.role !== "ADM") redirect("/acesso-negado");
+}
